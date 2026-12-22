@@ -6,21 +6,19 @@ SCOPE estimates the relative hazard of death after resection of hepatocellular c
 
 ## Research use
 
-**Version 0.1.0** includes code for training, inference and evaluation. Patient-level datasets and pretrained weights are not included. SCOPE has not been clinically validated and is intended for research use only.
+**Version 0.1.0** includes code for training, inference and evaluation. Patient-level datasets and pretrained weights are not included. The accompanying eight-centre retrospective study included 2,780 patients and evaluated SCOPE in one internal test cohort (n = 388) and seven external test cohorts (n = 1,489). SCOPE is intended for research use only; prospective validation and interventional studies are required before clinical use.
 
 ## Model overview
 
-[![Figure 1. Cohorts, data acquisition, pathology-guided MRI training, preoperative risk assessment and illustrative analyses](docs/figures/figure-1.png)](docs/figures/figure-1.png)
+[![Figure 1. Cohorts, data acquisition, pathology-guided MRI training, preoperative risk assessment and model evaluation](docs/figures/figure-1.png)](docs/figures/figure-1.png)
 
-**Figure 1. Study design and preoperative assessment of overall survival (OS).**
-**A** Eight-centre study design. **B** MRI, histopathology, clinical variables and follow-up. **C** Pathology-guided MRI training and preoperative risk prediction. **D** Model evaluation, interpretation and exploratory RNA-seq analysis.
-
-The cohort sizes and performance metrics are illustrative. No clinical validation results are reported.
+**Figure 1. Study design and overview of the SCOPE models.**
+**A** Development (n = 903) and internal testing (n = 388) at EHBH-YP and external testing at seven centres (n = 1,489). **B** Data collection and follow-up. **C** Histology guided training only. SCOPE-MRI used preoperative MRI alone; SCOPE-Clinical added maximum tumour diameter, tumour multiplicity and ln(AFP). **D** Model comparisons, interpretation and exploratory RNA-seq analysis.
 
 <details>
-<summary>Figure 1D data sources</summary>
+<summary>Figure 1D RNA-seq cohort</summary>
 
-The Cox example uses a substituted MRI score. The image maps come from a separate analysis. The RNA-seq panel uses a selected subset of the RuiRu cohort. The CPU demo does not reproduce these panels.
+The RNA-seq comparison included 52 patients from the EHBH-AT cohort, stratified into high-risk and low-risk groups according to their SCOPE-MRI scores. The CPU demo does not reproduce the study results or figure panels.
 
 </details>
 

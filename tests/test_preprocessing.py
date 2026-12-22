@@ -32,11 +32,11 @@ def test_nifti_registration_and_six_sequence_crops(tmp_path):
         nib.save(nib.Nifti1Image(vol.astype("float32"), affine), image)
         nib.save(nib.Nifti1Image(mask.astype("uint8"), affine), roi)
         cfg = MRIPreprocessConfig(crop_size=(12, 24, 20))
-        result = preprocess_mri_case("fake", {k: image for k in SEQUENCES}, roi, tmp_path, cfg)
+        result = preprocess_mri_case("case", {k: image for k in SEQUENCES}, roi, tmp_path, cfg)
         for s in SEQUENCES:
             x = load_tensor(result[s])
             assert x.shape == (12, 24, 20) and x.std().item() > 0
-        assert len(list((tmp_path / "fake/registered").glob("*.tfm"))) == 5
+        assert len(list((tmp_path / "case/registered").glob("*.tfm"))) == 5
     finally:
         sitk.ProcessObject.SetGlobalDefaultNumberOfThreads(old)
 
@@ -46,15 +46,15 @@ def test_nnunet_command_with_stub(tmp_path, monkeypatch):
 
     from scope_os.preprocessing import segmentation
 
-    img = tmp_path / "fake.nii.gz"
+    img = tmp_path / "case.nii.gz"
     img.write_bytes(b"fixture")
 
     def predict(cmd, env, check):
         assert cmd[0] == "nnUNetv2_predict" and check
         assert cmd[cmd.index("-d") + 1] == "999"
-        assert (Path(cmd[cmd.index("-i") + 1]) / "fake_0000.nii.gz").read_bytes() == b"fixture"
+        assert (Path(cmd[cmd.index("-i") + 1]) / "case_0000.nii.gz").read_bytes() == b"fixture"
         assert Path(env["nnUNet_results"]) == tmp_path / "nnUNet_results"
-        (Path(cmd[cmd.index("-o") + 1]) / "fake.nii.gz").write_bytes(b"mask")
+        (Path(cmd[cmd.index("-o") + 1]) / "case.nii.gz").write_bytes(b"mask")
 
     monkeypatch.setattr(segmentation.subprocess, "run", predict)
     result = segmentation.run_nnunet_segmentation(img, tmp_path / "out", tmp_path, "999")
@@ -95,9 +95,9 @@ def test_gigapath_with_stub(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(tmp_path))
     cfg = tmp_path / "test.yaml"
     cfg.write_text(yaml.safe_dump({"paths": {"gigapath_repo": str(tmp_path)}}))
-    (tmp_path / "fake.svs").touch()
+    (tmp_path / "case.svs").touch()
     slides = tmp_path / "slides.csv"
-    slides.write_text("patient_id,slide_id,stain,slide_path\n001,HE1,he,fake.svs\n")
+    slides.write_text("patient_id,slide_id,stain,slide_path\n001,HE1,he,case.svs\n")
     script = Path(__file__).resolve().parents[1] / "scripts/extract_gigapath_slide_embeddings.py"
     monkeypatch.setattr(
         sys,

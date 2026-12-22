@@ -7,12 +7,12 @@ from scipy.optimize import minimize
 from ..data.datasets import clinical, outcomes
 from ..training.losses import cox_loss
 
-FEATURES = ("mri_score", "diameter_cm", "tumour_count>=2", "ln(afp_ng_ml)")
+FEATURES = ("mri_score", "diameter_cm", "tumour_count>=2", "ln(afp_ng_ml)", "albi_score")
 
 
 def design_matrix(rows, mri):
     x = np.column_stack([mri, clinical(rows)])
-    if x.shape != (len(rows), 4) or not np.isfinite(x).all():
+    if x.shape != (len(rows), 5) or not np.isfinite(x).all():
         raise ValueError("Invalid MRI or clinical predictors")
     return x
 
@@ -35,7 +35,7 @@ def fit_clinical(rows, mri, penalty=0.0):
         (grad,) = torch.autograd.grad(loss, beta)
         return loss.item(), grad.numpy()
 
-    res = minimize(value_grad, np.zeros(4), method="L-BFGS-B", jac=True)
+    res = minimize(value_grad, np.zeros(5), method="L-BFGS-B", jac=True)
     if not res.success or not np.isfinite(res.x).all():
         raise RuntimeError(f"Clinical Cox fit failed: {res.message}")
     return {

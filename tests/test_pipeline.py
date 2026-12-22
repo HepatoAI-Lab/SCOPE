@@ -32,6 +32,14 @@ def test_heldout_inference_without_slides_or_outcomes(demo, tmp_path):
     assert not any("alignment" in k or "teacher" in k for k in state["mri"])
     assert "teacher" not in state
     assert (demo / "model/teacher.training-only.pt").is_file()
+    assert state["clinical"]["features"] == [
+        "mri_score",
+        "diameter_cm",
+        "tumour_count>=2",
+        "ln(afp_ng_ml)",
+        "albi_score",
+    ]
+    assert len(state["clinical"]["coefficients"]) == 5
     audit = json.loads((demo / "model/training.local.json").read_text())
     assert audit["n_train"] == 32 and audit["alignment"] == "paired"
     pre = read_rows(demo / "preoperative.csv")
@@ -97,8 +105,15 @@ def test_patient_ids_and_covariates(tmp_path):
     p.write_text("patient_id,split\n001,train\n001,test\n")
     with pytest.raises(ValueError, match="Duplicate"):
         read_rows(p)
-    rows = pd.DataFrame({"diameter_cm": [4.0, 2.0], "tumour_count": [1, 3], "afp_ng_ml": [1.0, np.e]})
-    np.testing.assert_allclose(clinical(rows), [[4.0, 0.0, 0.0], [2.0, 1.0, 1.0]])
+    rows = pd.DataFrame(
+        {
+            "diameter_cm": [4.0, 2.0],
+            "tumour_count": [1, 3],
+            "afp_ng_ml": [1.0, np.e],
+            "albi_score": [-2.5, -1.8],
+        }
+    )
+    np.testing.assert_allclose(clinical(rows), [[4.0, 0.0, 0.0, -2.5], [2.0, 1.0, 1.0, -1.8]])
     rows.loc[0, "afp_ng_ml"] = 0
     with pytest.raises(ValueError):
         clinical(rows)

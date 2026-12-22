@@ -57,6 +57,7 @@ def prepare_demo_inputs(folder):
                 "diameter_cm": float(rng.uniform(1, 9)),
                 "tumour_count": 1 + i % 2,
                 "afp_ng_ml": float(rng.lognormal(3.0, 1.0)),
+                "albi_score": -2.8 + 0.03 * (i % 17),
             }
         )
         paths = {"patient_id": pid}

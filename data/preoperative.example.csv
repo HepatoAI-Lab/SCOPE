@@ -1,2 +1,2 @@
-patient_id,diameter_cm,tumour_count,afp_ng_ml,T1WI,T2WI,DWI,AP,PVP,DP
-EX_0002,4.1,2,192.0,EX_0002/T1WI.npz,EX_0002/T2WI.npz,EX_0002/DWI.npz,EX_0002/AP.npz,EX_0002/PVP.npz,EX_0002/DP.npz
+patient_id,diameter_cm,tumour_count,afp_ng_ml,albi_score,T1WI,T2WI,DWI,AP,PVP,DP
+EX_0002,4.1,2,192.0,-1.935,EX_0002/T1WI.npz,EX_0002/T2WI.npz,EX_0002/DWI.npz,EX_0002/AP.npz,EX_0002/PVP.npz,EX_0002/DP.npz

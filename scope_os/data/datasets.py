@@ -10,7 +10,7 @@ import pandas as pd
 import torch
 
 SEQUENCES = ("T1WI", "T2WI", "DWI", "AP", "PVP", "DP")
-CLINICAL = ("diameter_cm", "tumour_count", "afp_ng_ml")
+CLINICAL = ("diameter_cm", "tumour_count", "afp_ng_ml", "albi_score")
 
 
 def validate_ids(ids, repeated=False):
@@ -50,9 +50,13 @@ def outcomes(rows):
 def clinical(rows):
     require(rows, CLINICAL)
     x = rows[list(CLINICAL)].to_numpy(float)
-    if not np.isfinite(x).all() or (x <= 0).any() or (x[:, 1] % 1 != 0).any():
-        raise ValueError("Expected positive diameter, integer lesion count and positive AFP")
-    return np.column_stack([x[:, 0], x[:, 1] >= 2, np.log(x[:, 2])])
+    if not np.isfinite(x).all():
+        raise ValueError("Clinical predictors must be finite")
+    if (x[:, 0] <= 0).any() or (x[:, 1] <= 0).any() or (x[:, 1] % 1 != 0).any():
+        raise ValueError("Expected positive diameter and a positive integer lesion count")
+    if (x[:, 2] <= 0).any():
+        raise ValueError("Expected positive AFP before natural-log transformation")
+    return np.column_stack([x[:, 0], x[:, 1] >= 2, np.log(x[:, 2]), x[:, 3]])
 
 
 def choose(rows, split):

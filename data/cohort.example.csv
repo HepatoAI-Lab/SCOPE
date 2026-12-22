@@ -1,2 +1,2 @@
-patient_id,center,split,os_months,death,diameter_cm,tumour_count,afp_ng_ml
-EX_0001,EX_A,train,41.2,0,3.2,1,12.1
+patient_id,center,split,os_months,death,diameter_cm,tumour_count,afp_ng_ml,albi_score
+EX_0001,EX_A,train,41.2,0,3.2,1,12.1,-2.412
